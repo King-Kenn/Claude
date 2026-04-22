@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMS Recovery Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<!-- ── Sidebar ──────────────────────────────────────────────────────────────── -->
+<aside id="sidebar">
+  <div class="logo">
+    <h1>SMS Recovery</h1>
+    <p>Lead Reactivation System</p>
+  </div>
+  <nav>
+    <a href="#" data-page="overview" class="active">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Overview
+    </a>
+    <a href="#" data-page="campaigns">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Campaigns
+    </a>
+    <a href="#" data-page="clients">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clients
+    </a>
+  </nav>
+</aside>
+
+<!-- ── Main ─────────────────────────────────────────────────────────────────── -->
+<main id="main">
+
+  <!-- Overview page -->
+  <section id="page-overview" class="page active">
+    <div class="page-header">
+      <h2>Overview</h2>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Active Leads</div><div class="value accent" id="kpi-leads">—</div></div>
+      <div class="kpi"><div class="label">Appointments</div><div class="value purple" id="kpi-appointments">—</div></div>
+      <div class="kpi"><div class="label">Closed Sales</div><div class="value amber" id="kpi-sales">—</div></div>
+      <div class="kpi"><div class="label">Revenue Share Earned</div><div class="value green" id="kpi-revenue">—</div></div>
+    </div>
+    <div class="card">
+      <div class="page-header" style="margin-bottom:14px">
+        <h3 style="font-size:14px;font-weight:700">Active Campaigns</h3>
+        <button class="btn btn-primary btn-sm" onclick="navigate('campaigns')">View All</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campaign</th><th>Client</th><th>Status</th><th>Launched</th></tr></thead>
+          <tbody id="overview-campaigns"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Campaigns page -->
+  <section id="page-campaigns" class="page">
+    <div class="page-header">
+      <h2>Campaigns</h2>
+      <button class="btn btn-primary" onclick="openModal('modal-new-campaign')">+ New Campaign</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Client</th><th>Status</th><th>Launched</th><th>Actions</th></tr></thead>
+          <tbody id="campaigns-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Campaign detail page -->
+  <section id="page-campaign-detail" class="page">
+    <div class="page-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+          <h2 id="detail-name">Campaign</h2>
+          <span id="detail-status"></span>
+        </div>
+        <p class="text-muted" id="detail-client"></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" id="detail-launch-btn">Launch</button>
+        <button class="btn btn-secondary btn-sm" id="detail-pause-btn">Pause</button>
+        <button class="btn btn-secondary btn-sm" onclick="openModal('modal-import')">Import Leads</button>
+        <button class="btn btn-green btn-sm" onclick="openLogSale('', 'Manual Entry', null);openModal('modal-log-sale')">Log Sale</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Total Leads</div><div class="value" id="d-leads">—</div></div>
+      <div class="kpi"><div class="label">Replied (rate)</div><div class="value accent" id="d-replied">—</div></div>
+      <div class="kpi"><div class="label">Appointments</div><div class="value purple" id="d-appointed">—</div></div>
+      <div class="kpi"><div class="label">Revenue Share</div><div class="value green" id="d-revenue">—</div></div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="page-header" style="margin-bottom:14px">
+        <h3 style="font-size:14px;font-weight:700">Leads</h3>
+        <span class="tag">Click a row to view conversation</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Contacted</th><th>Last Reply</th><th></th></tr></thead>
+          <tbody id="leads-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:14px">Closed Sales</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lead</th><th>Sale Value</th><th>Revenue Share</th><th>Share %</th><th>Closed</th><th>Notes</th></tr></thead>
+          <tbody id="sales-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clients page -->
+  <section id="page-clients" class="page">
+    <div class="page-header">
+      <h2>Clients</h2>
+      <button class="btn btn-primary" onclick="openModal('modal-new-client')">+ New Client</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Business</th><th>Contact</th><th>Type</th><th>Rev Share</th><th>Email</th><th>Calendly</th></tr></thead>
+          <tbody id="clients-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Conversation panel ────────────────────────────────────────────────────── -->
+<aside id="conv-panel">
+  <div id="conv-header">
+    <div>
+      <h4 id="conv-lead-name">Lead Name</h4>
+      <p id="conv-lead-meta"></p>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="closeConversation()">✕ Close</button>
+  </div>
+  <div id="conv-messages"></div>
+  <div id="conv-footer">
+    <button class="btn btn-green btn-sm" id="conv-log-sale">Log Closed Sale</button>
+    <p class="text-muted" style="font-size:11px">AI is handling replies automatically. Log a sale once the client confirms a deal closed.</p>
+  </div>
+</aside>
+
+<!-- ── Modal: New Client ─────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-new-client">
+  <div class="modal">
+    <h3>Add New Client</h3>
+    <form id="form-new-client">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Contact Name</label>
+          <input name="name" placeholder="e.g. John Smith" required />
+        </div>
+        <div class="form-group">
+          <label>Business Name</label>
+          <input name="business_name" placeholder="e.g. Solar Solutions Ltd" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Business Type</label>
+          <input name="business_type" placeholder="e.g. solar installation" value="home improvement" />
+        </div>
+        <div class="form-group">
+          <label>Revenue Share %</label>
+          <input name="revenue_share_pct" type="number" min="1" max="100" value="30" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Contact Email</label>
+        <input name="contact_email" type="email" placeholder="client@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Calendly Booking Link</label>
+        <input name="calendly_link" placeholder="https://calendly.com/..." />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-new-client')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Client</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal: New Campaign ───────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-new-campaign">
+  <div class="modal">
+    <h3>Create Campaign</h3>
+    <form id="form-new-campaign">
+      <div class="form-group">
+        <label>Client</label>
+        <select name="client_id" required id="nc-client"></select>
+      </div>
+      <div class="form-group">
+        <label>Campaign Name</label>
+        <input name="name" placeholder="e.g. Solar Reactivation – Spring 2025" required />
+      </div>
+      <div class="form-group">
+        <label>Opening SMS Template</label>
+        <textarea name="outreach_template" rows="3" required
+          placeholder="Hi {first_name}, it's {business_name}. You enquired about solar a while back — are you still considering it? We'd love to help. Reply STOP to opt out."></textarea>
+        <p class="text-muted" style="font-size:11px;margin-top:4px">Variables: {first_name}, {last_name}, {business_name}</p>
+      </div>
+      <div class="form-group">
+        <label>Business Context (for AI)</label>
+        <textarea name="business_context" rows="4" required
+          placeholder="We install solar panels and battery storage for UK homeowners. Average system cost £8,000–£15,000. We offer free no-obligation surveys. Qualified leads are homeowners who own their property, have a south or west-facing roof, and are interested in reducing bills or earning from export tariffs."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Calendly Link (overrides client default)</label>
+        <input name="calendly_link" placeholder="Leave blank to use client default" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Daily Send Limit</label>
+          <input name="daily_send_limit" type="number" value="50" min="1" max="500" />
+        </div>
+        <div class="form-group">
+          <label>Send Window (UK hour)</label>
+          <select name="send_window_start">
+            <option value="8">8am–</option>
+            <option value="9" selected>9am–</option>
+            <option value="10">10am–</option>
+          </select>
+          <select name="send_window_end" style="margin-top:6px">
+            <option value="17">–5pm</option>
+            <option value="18" selected>–6pm</option>
+            <option value="19">–7pm</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-new-campaign')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Campaign</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal: Import Leads ───────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal">
+    <h3>Import Leads from CSV</h3>
+    <form id="form-import-leads">
+      <input type="hidden" id="import-campaign-id" />
+      <div class="form-group">
+        <label>CSV File</label>
+        <input type="file" id="import-file" accept=".csv" required />
+      </div>
+      <div class="card" style="margin:14px 0;background:var(--bg)">
+        <p style="font-size:12px;color:var(--muted);line-height:1.7">
+          <strong style="color:var(--text)">Required column:</strong> phone<br/>
+          <strong style="color:var(--text)">Optional columns:</strong> first_name, last_name, email, notes<br/>
+          <strong style="color:var(--text)">Phone format:</strong> 07xxx, +447xxx, or 447xxx<br/>
+          Opted-out numbers are automatically skipped.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-import')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Import</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal: Log Sale ───────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-log-sale">
+  <div class="modal">
+    <h3>Log Closed Sale</h3>
+    <form id="form-log-sale">
+      <input type="hidden" id="sale-lead-id" name="lead_id" />
+      <div class="form-group">
+        <label>Lead</label>
+        <p id="sale-lead-name" style="color:var(--text);font-weight:600;padding:6px 0"></p>
+      </div>
+      <div class="form-group">
+        <label>Sale Value (£)</label>
+        <input name="sale_amount" type="number" step="0.01" min="0" placeholder="e.g. 12000" required />
+      </div>
+      <div class="form-group">
+        <label>Revenue Share Rate</label>
+        <p id="sale-rev-pct" class="text-muted" style="padding:6px 0;font-size:13px">From client settings</p>
+      </div>
+      <div class="form-group">
+        <label>Date Closed</label>
+        <input name="closed_at" type="date" value="" />
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea name="notes" rows="2" placeholder="Optional — e.g. solar + battery, confirmed by client invoice"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-log-sale')">Cancel</button>
+        <button type="submit" class="btn btn-green">Record Sale</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
